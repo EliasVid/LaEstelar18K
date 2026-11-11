@@ -439,6 +439,12 @@
             }
         }
 
+        // Oro 18k: las categorías Manillas y Anillos tejidos se muestran sin precio
+        const NO_PRICE_18K_TYPES = ['Manilla', 'Anillo tejido'];
+        function isPriceHidden(product) {
+            return product.category === '18k' && NO_PRICE_18K_TYPES.includes(product.type);
+        }
+
         function createProductCardHTML(product) {
             const is18k = product.category === '18k';
             const badgeClass = is18k ? 'bg-black/80 text-[#E5C76B] border-[#E5C76B]/30' : 'bg-stone-800/90 text-white border-white/20';
@@ -459,7 +465,7 @@
                         </div>
                         <div class="p-3 md:p-6 text-center mt-auto flex flex-col gap-1.5 md:gap-2">
                             <h5 class="font-headline-lg-mobile text-sm md:text-lg text-black leading-snug truncate">${product.name}</h5>
-                            <p class="font-body-md text-[#735c00] font-semibold text-sm md:text-base">${formattedPrice} COP</p>
+                            ${isPriceHidden(product) ? '' : `<p class="font-body-md text-[#735c00] font-semibold text-sm md:text-base">${formattedPrice} COP</p>`}
                         </div>
                     </article>
                 </button>
@@ -585,7 +591,9 @@
 
             document.getElementById('modal-title').innerText = product.name;
             document.getElementById('modal-description').innerText = product.description || 'Una pieza única elaborada con la mejor calidad.';
-            document.getElementById('modal-price').innerText = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(product.price) + ' COP';
+            const modalPriceEl = document.getElementById('modal-price');
+            modalPriceEl.innerText = isPriceHidden(product) ? '' : new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(product.price) + ' COP';
+            modalPriceEl.classList.toggle('hidden', isPriceHidden(product));
 
             const images = product.images && product.images.length > 0 ? product.images : [product.image];
             const mainImgTag = document.getElementById('modal-main-img-tag');
