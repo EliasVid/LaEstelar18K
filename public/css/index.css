@@ -1925,3 +1925,16 @@ video {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 }
+/* ===== Precio anterior tachado + descuento (catálogo) ===== */
+.price-old-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; }
+.price-old-row.is-modal { justify-content: flex-start; }
+.price-old-label { font-size: 0.8125rem; color: #78716c; font-weight: 400; }
+.price-old { font-size: 0.75rem; color: #78716c; font-weight: 400; text-decoration: line-through; text-decoration-color: #dc2626; text-decoration-thickness: 2px; }
+.price-off { display: inline-block; border-radius: 9999px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 700; font-size: 10px; line-height: 1; padding: 3px 6px; letter-spacing: 0.02em; }
+.price-save { display: block; font-size: 0.75rem; font-weight: 600; color: #b91c1c; margin-top: 2px; }
+.is-modal .price-old { font-size: 0.875rem; }
+.is-modal .price-off { font-size: 12px; padding: 4px 8px; }
+@media (min-width: 768px) {
+  .price-old { font-size: 0.875rem; }
+  .price-off { font-size: 11px; }
+}

@@ -264,6 +264,11 @@
                         </div>
 
                         <div class="form-group">
+                            <label>Precio anterior, tachado ($ COP) — opcional</label>
+                            <input type="number" class="prodOldPriceField" placeholder="Dejar vacío si no hay descuento">
+                        </div>
+
+                        <div class="form-group">
                             <label>Descripción</label>
                             <textarea class="prodDescriptionField" rows="3" placeholder="Detalles de la joya..."></textarea>
                         </div>
@@ -359,6 +364,11 @@
                 <div class="form-group">
                     <label>Precio ($ COP)</label>
                     <input type="number" class="prodPriceField" id="editProdPrice" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio anterior, tachado ($ COP) — opcional</label>
+                    <input type="number" class="prodOldPriceField" id="editProdOldPrice" placeholder="Dejar vacío si no hay descuento">
                 </div>
 
                 <div class="form-group">
@@ -688,7 +698,7 @@
                         <td style="font-weight:bold;">${product.name}</td>
                         <td>${product.type || '-'}</td>
                         <td><span class="badge ${badgeClass}">${categoryLabel}</span></td>
-                        <td>$ ${product.price.toLocaleString('es-CO')}</td>
+                        <td>${product.oldPrice > product.price ? `<s style="opacity:.5">$ ${product.oldPrice.toLocaleString('es-CO')}</s><br>` : ''}$ ${product.price.toLocaleString('es-CO')}</td>
                     </tr>
                 `;
             }).join('');
@@ -834,6 +844,7 @@
             document.getElementById('editProdType').value = product.type || '';
             document.getElementById('editProdCategory').value = product.category || '';
             document.getElementById('editProdPrice').value = product.price;
+            document.getElementById('editProdOldPrice').value = product.oldPrice || '';
             document.getElementById('editProdDescription').value = product.description || '';
             
             activeSizes = product.sizes ? [...product.sizes] : [];
@@ -894,11 +905,14 @@
             const category = form.querySelector('.prodCategoryField').value;
             const price = parseFloat(form.querySelector('.prodPriceField').value);
             const description = form.querySelector('.prodDescriptionField').value.trim();
+            const oldPriceRaw = form.querySelector('.prodOldPriceField').value;
+            const oldPrice = oldPriceRaw === '' ? null : parseFloat(oldPriceRaw);
 
             if (!name) return alert('El nombre de la joya es obligatorio.');
             if (!type) return alert('Selecciona un tipo de joya.');
             if (!category) return alert('Selecciona el material.');
             if (isNaN(price) || price <= 0) return alert('Ingresa un precio válido.');
+            if (oldPrice !== null && !(oldPrice > price)) return alert('El precio anterior debe ser mayor que el precio actual (o dejarlo vacío).');
             
             if (addSelectedImages.length === 0) return alert('Selecciona al menos una imagen.');
 
@@ -921,7 +935,7 @@
                 );
 
                 const payload = {
-                    name, type, category, price, description,
+                    name, type, category, price, oldPrice, description,
                     sizes: group2.includes(type) ? activeSizes : [],
                     images: finalUrls,
                     isFeatured: false
@@ -960,6 +974,9 @@
             const category = document.getElementById('editProdCategory').value;
             const price = parseFloat(document.getElementById('editProdPrice').value);
             const description = document.getElementById('editProdDescription').value.trim();
+            const editOldRaw = document.getElementById('editProdOldPrice').value;
+            const oldPrice = editOldRaw === '' ? null : parseFloat(editOldRaw);
+            if (oldPrice !== null && !(oldPrice > price)) return alert('El precio anterior debe ser mayor que el precio actual (o dejarlo vacío).');
 
             if (editSelectedImages.length === 0) return alert('La joya debe tener al menos una imagen.');
 
@@ -982,7 +999,7 @@
                 );
 
                 const payload = {
-                    id, name, type, category, price, description,
+                    id, name, type, category, price, oldPrice, description,
                     sizes: group2.includes(type) ? activeSizes : [],
                     images: finalUrls,
                     isFeatured: modalActiveProduct ? (modalActiveProduct.isFeatured || false) : false 

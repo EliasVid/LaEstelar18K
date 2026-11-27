@@ -445,14 +445,29 @@
             return product.category === '18k' && NO_PRICE_18K_TYPES.includes(product.type);
         }
 
+        const formatCOP = (n) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+        function hasOldPrice(product) {
+            return typeof product.oldPrice === 'number' && product.oldPrice > product.price;
+        }
+        // Precio anterior tachado + etiqueta de descuento (si existe) + precio actual
+        function priceHTML(product, size) {
+            const big = size === 'modal';
+            const newCls = big ? 'text-lg font-bold' : 'font-semibold text-sm md:text-base';
+            const current = `<span class="block text-[#735c00] ${newCls}">${formatCOP(product.price)} COP</span>`;
+            if (!hasOldPrice(product)) return current;
+
+            const pct = Math.round((product.oldPrice - product.price) / product.oldPrice * 100);
+            const oldRow = `<span class="price-old-row ${big ? 'is-modal' : ''}">${big ? '<span class="price-old-label">Antes</span>' : ''}<span class="price-old">${formatCOP(product.oldPrice)}</span><span class="price-off">-${pct}%</span></span>`;
+            const savings = big ? `<span class="price-save">Ahorras ${formatCOP(product.oldPrice - product.price)}</span>` : '';
+            return `${oldRow}${current}${savings}`;
+        }
+
         function createProductCardHTML(product) {
             const is18k = product.category === '18k';
             const badgeClass = is18k ? 'bg-black/80 text-[#E5C76B] border-[#E5C76B]/30' : 'bg-stone-800/90 text-white border-white/20';
             const badgeText = is18k ? '18K' : 'Laminado'; 
             const borderClass = is18k ? 'border-[#E5C76B]/20' : 'border-black/10';
             const imageUrl = product.image || (product.images && product.images.length > 0 ? product.images[0] : 'img/placeholder.jpg');
-            
-            const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(product.price);
 
             return `
                 <button onclick="openProductModal('${product.id}')" class="block w-full text-left">
@@ -465,7 +480,7 @@
                         </div>
                         <div class="p-3 md:p-6 text-center mt-auto flex flex-col gap-1.5 md:gap-2">
                             <h5 class="font-headline-lg-mobile text-sm md:text-lg text-black leading-snug truncate">${product.name}</h5>
-                            ${isPriceHidden(product) ? '' : `<p class="font-body-md text-[#735c00] font-semibold text-sm md:text-base">${formattedPrice} COP</p>`}
+                            ${isPriceHidden(product) ? '' : `<p class="font-body-md leading-tight">${priceHTML(product, 'card')}</p>`}
                         </div>
                     </article>
                 </button>
@@ -592,7 +607,7 @@
             document.getElementById('modal-title').innerText = product.name;
             document.getElementById('modal-description').innerText = product.description || 'Una pieza única elaborada con la mejor calidad.';
             const modalPriceEl = document.getElementById('modal-price');
-            modalPriceEl.innerText = isPriceHidden(product) ? '' : new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(product.price) + ' COP';
+            modalPriceEl.innerHTML = isPriceHidden(product) ? '' : priceHTML(product, 'modal');
             modalPriceEl.classList.toggle('hidden', isPriceHidden(product));
 
             const images = product.images && product.images.length > 0 ? product.images : [product.image];

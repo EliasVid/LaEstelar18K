@@ -5,6 +5,14 @@ import { verifyAdmin } from "./_auth.js";
 const CATALOG_KEY = "data/data_catalog.json";
 const CATALOG_URL = `${process.env.R2_PUBLIC_URL}/${CATALOG_KEY}`;
 
+// Precio anterior (tachado). Solo es válido si es mayor que el precio actual.
+// undefined = no se envió (conservar el existente); vacío/0/null = quitarlo.
+function parseOldPrice(oldPrice, price) {
+  if (oldPrice === undefined) return undefined;
+  const n = parseFloat(oldPrice);
+  return !isNaN(n) && n > price ? n : null;
+}
+
 export default async function handler(req, res) {
   // ==========================================
   // GET: Fetch Catalog (Public)
@@ -48,7 +56,7 @@ export default async function handler(req, res) {
   if (req.method === "POST") {
     try {
       // NUEVO: Extraemos isFeatured del body
-      const { name, type, price, description, category, sizes, images, isFeatured } = req.body;
+      const { name, type, price, description, category, sizes, images, isFeatured, oldPrice } = req.body;
 
       if (!name) return res.status(400).json({ error: "Nombre requerido." });
       if (!type) return res.status(400).json({ error: "Tipo de joya requerido." });
@@ -72,6 +80,8 @@ export default async function handler(req, res) {
         images: images,
         isFeatured: isFeatured === true
       };
+      const parsedOld = parseOldPrice(oldPrice, parsedPrice);
+      if (parsedOld) newProduct.oldPrice = parsedOld;
 
       catalog.push(newProduct);
       await saveCatalog(catalog);
@@ -87,7 +97,7 @@ export default async function handler(req, res) {
   // ==========================================
   else if (req.method === "PUT") {
     try {
-      const { id, name, type, price, description, category, sizes, images, isFeatured } = req.body;
+      const { id, name, type, price, description, category, sizes, images, isFeatured, oldPrice } = req.body;
       const catalog = await getCatalog();
       const index = catalog.findIndex((p) => p.id === id);
 
@@ -108,6 +118,10 @@ export default async function handler(req, res) {
         images: finalImages,
         isFeatured: isFeatured !== undefined ? Boolean(isFeatured) : !!catalog[index].isFeatured
       };
+      const parsedOld = parseOldPrice(oldPrice, catalog[index].price);
+      if (parsedOld !== undefined) catalog[index].oldPrice = parsedOld;
+      // Si el precio anterior ya no es mayor que el actual, no tiene sentido tacharlo
+      if (!(catalog[index].oldPrice > catalog[index].price)) delete catalog[index].oldPrice;
 
       await saveCatalog(catalog);
       return res.status(200).json({ success: true, product: catalog[index] });
