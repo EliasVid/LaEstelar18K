@@ -14,9 +14,417 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+
+    <!-- ============================================================== -->
+    <!-- START CHRISTMAS SANTA STYLES (REMOVE AFTER CHRISTMAS)          -->
+    <!-- ============================================================== -->
+    <style id="christmas-santa-styles">
+        #xmas-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* --- DIM BACKDROP while Santa covers the screen --- */
+        .xmas-dim {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(12, 28, 60, 0.25), rgba(5, 12, 30, 0.55));
+            animation: xmasDim 2.9s ease-in-out forwards;
+        }
+
+        /* --- SANTA EN TRINEO (wrapper = flight path, inner = wobble) --- */
+        #xmas-intro { perspective: 1100px; }
+        .xmas-santa {
+            /* Drawing is 920x372 (sleigh + 3 reindeer) */
+            --w: clamp(270px, 58vw, 540px);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: var(--w);
+            height: calc(var(--w) * 0.4043);
+            margin: calc(var(--w) * -0.2022) 0 0 calc(var(--w) * -0.5);
+            transform-style: preserve-3d;
+            animation: santaFly 2.9s cubic-bezier(0.45, 0, 0.4, 1) forwards;
+        }
+        .xmas-santa-body {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(255, 236, 180, 0.25));
+            animation: santaWobble 0.6s ease-in-out infinite alternate;
+        }
+        .xmas-santa svg { display: block; overflow: visible; }
+        /* Reindeer gallop: legs swing around the hip, body bobs */
+        .xmas-santa .deer-bob { animation: deerBob 0.45s ease-in-out infinite alternate; }
+        .xmas-santa .deer-leg { transform-box: fill-box; }
+        .xmas-santa .deer-leg-front,
+        .xmas-santa .deer-leg-front-far { transform-origin: 0% 0%; animation: deerFront 0.45s ease-in-out infinite alternate; }
+        .xmas-santa .deer-leg-back,
+        .xmas-santa .deer-leg-back-far { transform-origin: 100% 0%; animation: deerBack 0.45s ease-in-out infinite alternate; }
+        .xmas-santa .deer-leg-front-far,
+        .xmas-santa .deer-leg-back-far { animation-delay: -0.12s; }
+
+        /* --- SNOWFLAKE TRAIL (spawned by JS right behind the sleigh as it flies) --- */
+        .xmas-flake {
+            position: absolute;
+            margin: -0.5em 0 0 -0.5em;
+            font-size: var(--size, 1.2rem);
+            line-height: 1;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(170, 220, 255, 0.95), 0 0 18px rgba(120, 190, 255, 0.7);
+            pointer-events: none;
+            animation: flakeTrail 1.3s ease-out forwards;
+        }
+
+        /* --- FROST: icy edges that linger, then melt away --- */
+        .xmas-frost {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            box-shadow:
+                inset 0 0 60px 18px rgba(235, 247, 255, 0.9),
+                inset 0 0 180px 40px rgba(170, 215, 255, 0.45);
+            background:
+                radial-gradient(ellipse at 0% 0%, rgba(255, 255, 255, 0.75), transparent 38%),
+                radial-gradient(ellipse at 100% 0%, rgba(225, 242, 255, 0.7), transparent 34%),
+                radial-gradient(ellipse at 0% 100%, rgba(225, 242, 255, 0.7), transparent 34%),
+                radial-gradient(ellipse at 100% 100%, rgba(255, 255, 255, 0.75), transparent 38%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.97 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+            -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 85%);
+                    mask-image: radial-gradient(ellipse at center, transparent 35%, #000 85%);
+            -webkit-backdrop-filter: blur(2px) brightness(1.08);
+                    backdrop-filter: blur(2px) brightness(1.08);
+            /* Starts with Santa, builds slowly while he flies, gone just after he leaves */
+            animation: frostInOut 3.2s linear forwards;
+        }
+        .xmas-frost-flake {
+            position: absolute;
+            line-height: 1;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(170, 220, 255, 0.9);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes xmasDim {
+            0% { opacity: 0; }
+            20%, 60% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Swoop in from the bottom-left toward the viewer, bank across the middle,
+           then climb away into the distance toward the top-right (3D perspective) */
+        @keyframes santaFly {
+            0%   { transform: translate3d(-80vw, 45vh, -250px) rotateY(32deg) rotateX(8deg) rotateZ(-8deg) scale(0.75); opacity: 0; }
+            10%  { opacity: 1; }
+            50%  { transform: translate3d(0, 0, 60px) rotateY(-14deg) rotateX(10deg) rotateZ(-6deg) scale(1); }
+            100% { transform: translate3d(80vw, -70vh, -400px) rotateY(24deg) rotateX(4deg) rotateZ(-16deg) scale(0.5); opacity: 1; }
+        }
+
+        @keyframes santaWobble {
+            0%   { transform: translateY(-4px) rotate(-1.5deg); }
+            100% { transform: translateY(4px) rotate(1.5deg); }
+        }
+
+        @keyframes deerBob {
+            0%   { transform: translateY(-3px); }
+            100% { transform: translateY(3px); }
+        }
+        @keyframes deerFront {
+            0%   { transform: rotate(-22deg); }
+            100% { transform: rotate(16deg); }
+        }
+        @keyframes deerBack {
+            0%   { transform: rotate(18deg); }
+            100% { transform: rotate(-20deg); }
+        }
+
+        /* Each flake pops out at the sleigh, drifts back/down and fades */
+        @keyframes flakeTrail {
+            0%   { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin, 360deg)) scale(1); opacity: 0; }
+        }
+
+        @keyframes frostInOut {
+            0%   { opacity: 0; animation-timing-function: ease-in; }
+            60%  { opacity: 0.9; animation-timing-function: ease-out; }
+            75%  { opacity: 1; animation-timing-function: ease-in-out; }
+            100% { opacity: 0; }
+        }
+    </style>
+    <!-- ============================================================== -->
+    <!-- END CHRISTMAS SANTA STYLES                                     -->
+    <!-- ============================================================== -->
 </head>
 
 <body class="bg-surface-container-lowest text-on-background font-body-md antialiased min-h-screen pb-24 md:pb-0">
+
+    <!-- ============================================================== -->
+    <!-- START CHRISTMAS SANTA HTML + JS (REMOVE AFTER CHRISTMAS)       -->
+    <!-- Santa en su trineo, dibujado en SVG (no emoji) para que se vea igual en todos los dispositivos -->
+    <!-- ============================================================== -->
+    <div id="xmas-intro" aria-hidden="true">
+        <div class="xmas-dim"></div>
+        <div class="xmas-frost">
+            <span class="xmas-frost-flake" style="top:3%;left:4%;font-size:2.2rem;opacity:.85">❄</span>
+            <span class="xmas-frost-flake" style="top:10%;left:14%;font-size:1.2rem;opacity:.7">❄</span>
+            <span class="xmas-frost-flake" style="top:4%;right:6%;font-size:1.8rem;opacity:.8">❄</span>
+            <span class="xmas-frost-flake" style="bottom:6%;left:7%;font-size:1.6rem;opacity:.75">❄</span>
+            <span class="xmas-frost-flake" style="bottom:4%;right:5%;font-size:2.4rem;opacity:.85">❄</span>
+            <span class="xmas-frost-flake" style="bottom:13%;right:16%;font-size:1.1rem;opacity:.65">❄</span>
+        </div>
+        <div class="xmas-santa"><div class="xmas-santa-body">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 920 372" width="100%" height="100%">
+              <defs>
+                <radialGradient id="xmasRed" cx="35%" cy="25%" r="85%">
+                  <stop offset="0" stop-color="#f05252"/>
+                  <stop offset="0.55" stop-color="#c81e1e"/>
+                  <stop offset="1" stop-color="#6e0c0c"/>
+                </radialGradient>
+                <radialGradient id="xmasSkin" cx="40%" cy="35%" r="70%">
+                  <stop offset="0" stop-color="#ffe4cf"/>
+                  <stop offset="1" stop-color="#e9a582"/>
+                </radialGradient>
+                <radialGradient id="xmasFur" cx="35%" cy="30%" r="80%">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="0.7" stop-color="#eef3f8"/>
+                  <stop offset="1" stop-color="#c9d5e2"/>
+                </radialGradient>
+                <radialGradient id="xmasNose" cx="40%" cy="35%" r="70%">
+                  <stop offset="0" stop-color="#ffb4a2"/>
+                  <stop offset="1" stop-color="#d9675a"/>
+                </radialGradient>
+                <linearGradient id="xmasGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fbeaa0"/>
+                  <stop offset="0.5" stop-color="#d4af37"/>
+                  <stop offset="1" stop-color="#8a6a16"/>
+                </linearGradient>
+                <linearGradient id="xmasSleigh" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e23b3b"/>
+                  <stop offset="0.45" stop-color="#b01b1b"/>
+                  <stop offset="1" stop-color="#560808"/>
+                </linearGradient>
+                <radialGradient id="xmasDeer" cx="40%" cy="20%" r="90%">
+                  <stop offset="0" stop-color="#dba26a"/>
+                  <stop offset="0.55" stop-color="#a5683a"/>
+                  <stop offset="1" stop-color="#5e3517"/>
+                </radialGradient>
+                <linearGradient id="xmasAntler" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ecd3a6"/>
+                  <stop offset="1" stop-color="#9c6a3a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ===== Far-side runner (3D depth) ===== -->
+              <g transform="translate(16,-10)" fill="none" stroke="#7a5e14" stroke-width="6" stroke-linecap="round" opacity="0.85">
+                <path d="M150,310 L146,340 M230,312 L230,342 M310,310 L316,340"/>
+                <path d="M60,342 L330,342 C372,342 392,322 388,302 C384,286 364,288 368,302"/>
+              </g>
+
+              <!-- ===== Presents (behind Santa, 3D boxes) ===== -->
+              <g>
+                <!-- blue -->
+                <rect x="78" y="176" width="24" height="24" fill="#2563eb"/>
+                <polygon points="78,176 86,171 110,171 102,176" fill="#5b8df7"/>
+                <polygon points="102,176 110,171 110,195 102,200" fill="#1e3a8a"/>
+                <rect x="87" y="176" width="5" height="24" fill="url(#xmasGold)"/>
+                <!-- green -->
+                <rect x="96" y="196" width="44" height="40" fill="#1f7a4d"/>
+                <polygon points="96,196 106,190 150,190 140,196" fill="#34a873"/>
+                <polygon points="140,196 150,190 150,230 140,236" fill="#11492f"/>
+                <rect x="114" y="196" width="8" height="40" fill="url(#xmasGold)"/>
+                <polygon points="114,196 124,190 132,190 122,196" fill="#fbeaa0"/>
+                <!-- red -->
+                <rect x="104" y="162" width="32" height="28" fill="#c81e1e"/>
+                <polygon points="104,162 112,157 144,157 136,162" fill="#f05252"/>
+                <polygon points="136,162 144,157 144,185 136,190" fill="#7a0f0f"/>
+                <rect x="117" y="162" width="6" height="28" fill="url(#xmasGold)"/>
+                <ellipse cx="119" cy="154" rx="7" ry="4" transform="rotate(-25 119 154)" fill="url(#xmasGold)"/>
+                <ellipse cx="131" cy="154" rx="7" ry="4" transform="rotate(25 131 154)" fill="url(#xmasGold)"/>
+              </g>
+
+              <!-- ===== Santa (side profile, facing the reindeer) ===== -->
+              <g>
+                <!-- far arm (in shadow) -->
+                <path d="M200,170 Q222,206 270,202" fill="none" stroke="#7a1010" stroke-width="16" stroke-linecap="round"/>
+                <circle cx="276" cy="200" r="7" fill="#cfd8e2"/>
+                <!-- torso -->
+                <path d="M162,240 C154,200 160,164 188,152 C214,142 236,156 242,190 L250,240 Z" fill="url(#xmasRed)"/>
+                <path d="M240,176 C246,200 248,220 250,238" fill="none" stroke="url(#xmasFur)" stroke-width="9" stroke-linecap="round"/>
+                <!-- belt -->
+                <path d="M158,222 L249,222" stroke="#1d1d1d" stroke-width="10"/>
+                <rect x="230" y="215" width="15" height="14" rx="2" fill="url(#xmasGold)"/>
+                <rect x="234" y="219" width="7" height="6" fill="#1d1d1d"/>
+                <!-- thigh / knee -->
+                <ellipse cx="270" cy="230" rx="28" ry="12" fill="url(#xmasRed)"/>
+                <!-- ear + face -->
+                <ellipse cx="210" cy="124" rx="6" ry="8" fill="url(#xmasSkin)"/>
+                <circle cx="222" cy="120" r="19" fill="url(#xmasSkin)"/>
+                <!-- beard -->
+                <path d="M206,122 C198,152 212,180 236,180 C254,178 256,154 246,132 C240,138 230,140 222,132 Z" fill="url(#xmasFur)"/>
+                <path d="M222,150 q6,10 2,20 M236,148 q4,12 0,22" fill="none" stroke="#c9d5e2" stroke-width="2" stroke-linecap="round"/>
+                <!-- cheek, nose, mustache -->
+                <circle cx="233" cy="126" r="6" fill="#f2877a" opacity="0.55"/>
+                <path d="M236,131 C244,124 255,128 257,137 C248,139 240,139 232,135 Z" fill="url(#xmasFur)"/>
+                <circle cx="241" cy="124" r="6" fill="url(#xmasNose)"/>
+                <circle cx="239" cy="122" r="1.8" fill="#fff" opacity="0.7"/>
+                <!-- eye, glasses, eyebrow -->
+                <path d="M228,115 q4,-4 8,0" fill="none" stroke="#3b2618" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="232" cy="115" r="6.5" fill="none" stroke="url(#xmasGold)" stroke-width="1.6"/>
+                <ellipse cx="231" cy="106" rx="7" ry="3" fill="url(#xmasFur)"/>
+                <!-- hat (flops back) -->
+                <path d="M210,74 C192,72 176,86 168,106 L178,110 C186,94 198,86 214,84 Z" fill="#9d1515"/>
+                <path d="M200,102 C196,80 210,66 228,68 C242,70 244,86 240,100 Z" fill="url(#xmasRed)"/>
+                <ellipse cx="220" cy="102" rx="23" ry="8" transform="rotate(-8 220 102)" fill="url(#xmasFur)"/>
+                <circle cx="172" cy="112" r="8" fill="url(#xmasFur)"/>
+                <!-- near arm holding the reins -->
+                <path d="M214,166 Q236,212 280,204" fill="none" stroke="#c81e1e" stroke-width="18" stroke-linecap="round"/>
+                <path d="M212,162 Q232,200 270,200" fill="none" stroke="#f05252" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+                <circle cx="281" cy="204" r="9" fill="url(#xmasFur)"/>
+                <ellipse cx="291" cy="202" rx="9" ry="8" fill="url(#xmasFur)" stroke="#c9d5e2" stroke-width="1.5"/>
+              </g>
+
+              <!-- ===== Near-side runner + struts ===== -->
+              <g class="xmas-runner" fill="none" stroke="url(#xmasGold)" stroke-width="7" stroke-linecap="round">
+                <path d="M150,310 L146,340 M230,312 L230,342 M310,310 L316,340"/>
+                <path d="M60,342 L330,342 C372,342 392,322 388,302 C384,286 364,288 368,302"/>
+                <path d="M60,342 C44,342 40,330 48,324"/>
+              </g>
+
+              <!-- ===== Sleigh body (near wall) ===== -->
+              <path d="M118,236 L356,236 C354,270 336,310 290,312 L168,312 C118,312 82,288 72,248 C66,222 70,200 82,190 C96,180 112,200 118,236 Z" fill="url(#xmasSleigh)"/>
+              <!-- back + front scrolls (tube look) -->
+              <path d="M82,190 C70,180 74,164 88,166 C98,168 98,180 90,182" fill="none" stroke="url(#xmasSleigh)" stroke-width="12" stroke-linecap="round"/>
+              <path d="M352,244 C358,214 372,200 390,204 C404,208 404,226 392,228 C384,229 382,220 388,218" fill="none" stroke="url(#xmasSleigh)" stroke-width="14" stroke-linecap="round"/>
+              <path d="M84,190 C108,196 116,226 120,236 L356,236" fill="none" stroke="url(#xmasGold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M82,190 C70,180 74,164 88,166 C98,168 98,180 90,182" fill="none" stroke="url(#xmasGold)" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M352,244 C358,214 372,200 390,204 C404,208 404,226 392,228 C384,229 382,220 388,218" fill="none" stroke="url(#xmasGold)" stroke-width="4" stroke-linecap="round"/>
+              <!-- side ornament + highlight -->
+              <g fill="none" stroke="url(#xmasGold)" stroke-linecap="round">
+                <path d="M140,288 C170,262 210,262 236,280 C262,298 300,298 326,266" stroke-width="4"/>
+                <path d="M120,300 L320,300" stroke-width="3" opacity="0.7"/>
+              </g>
+              <circle cx="236" cy="280" r="6" fill="url(#xmasGold)"/>
+              <path d="M128,247 L344,247" stroke="#ff9a9a" stroke-width="3" opacity="0.4" stroke-linecap="round"/>
+
+              <!-- ===== Reins ===== -->
+              <g fill="none" stroke="#ead7a8" stroke-width="1.8" opacity="0.9">
+                <path d="M296,202 C380,226 470,200 536,172"/>
+                <path d="M296,202 C420,214 600,170 696,132"/>
+                <path d="M296,202 C460,200 720,130 856,92"/>
+              </g>
+
+              <!-- ===== Reindeer (one template; JS clones it into a team of 3) ===== -->
+              <g id="xmas-deer" transform="translate(430,190)">
+                <g class="deer-bob">
+                  <!-- far legs (in shadow) -->
+                  <g class="deer-leg deer-leg-back-far">
+                    <path d="M18,16 L4,38 L-18,50" fill="none" stroke="#4e2c12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="-18" cy="50" r="3.5" fill="#1f130a"/>
+                  </g>
+                  <g class="deer-leg deer-leg-front-far">
+                    <path d="M88,16 L100,38 L118,46" fill="none" stroke="#4e2c12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="118" cy="46" r="3.5" fill="#1f130a"/>
+                  </g>
+                  <!-- far antler -->
+                  <path d="M122,-66 C118,-82 106,-92 96,-100 M112,-82 L102,-82 M106,-90 L104,-100" fill="none" stroke="#7d5530" stroke-width="3" stroke-linecap="round"/>
+                  <!-- tail -->
+                  <ellipse cx="-2" cy="2" rx="7" ry="4" transform="rotate(-30 -2 2)" fill="#f3e6d2"/>
+                  <!-- body -->
+                  <path d="M0,0 C10,-18 70,-22 100,-10 C112,-4 112,14 100,20 C70,30 20,28 4,18 C-6,12 -6,4 0,0 Z" fill="url(#xmasDeer)"/>
+                  <path d="M10,14 C30,26 76,28 100,16 C92,24 60,30 30,26 C20,24 14,20 10,14 Z" fill="#e9cfa6"/>
+                  <path d="M16,-6 C40,-16 70,-16 92,-8" fill="none" stroke="#f0c48e" stroke-width="3" opacity="0.5" stroke-linecap="round"/>
+                  <!-- neck + head -->
+                  <path d="M86,-12 C96,-30 104,-46 112,-58 L130,-50 C122,-36 114,-16 108,4 Z" fill="url(#xmasDeer)"/>
+                  <path d="M118,-48 L126,-46 C118,-32 112,-16 108,2 L104,-2 C108,-18 112,-34 118,-48 Z" fill="#e9cfa6"/>
+                  <circle cx="121" cy="-58" r="10" fill="url(#xmasDeer)"/>
+                  <path d="M116,-66 C126,-72 142,-66 152,-56 C156,-52 152,-48 146,-48 C136,-48 124,-48 116,-50 Z" fill="url(#xmasDeer)"/>
+                  <path d="M118,-62 C110,-70 102,-70 98,-66 C104,-62 110,-60 118,-57 Z" fill="#8a5428"/>
+                  <!-- near antler -->
+                  <path d="M126,-68 C128,-86 138,-98 152,-106 M134,-86 L146,-86 M142,-96 L142,-108 M130,-78 L122,-90" fill="none" stroke="url(#xmasAntler)" stroke-width="3.5" stroke-linecap="round"/>
+                  <!-- face -->
+                  <circle cx="136" cy="-62" r="2.3" fill="#1a0f08"/>
+                  <circle cx="136.8" cy="-62.8" r="0.8" fill="#fff"/>
+                  <circle class="deer-nose" cx="152" cy="-54" r="3.8" fill="#2a1a0c"/>
+                  <!-- collar with bells -->
+                  <path d="M94,-22 Q106,-8 118,-30" fill="none" stroke="#1f6b47" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="101" cy="-15" r="2.8" fill="url(#xmasGold)"/>
+                  <circle cx="109" cy="-13" r="2.8" fill="url(#xmasGold)"/>
+                  <circle cx="115" cy="-20" r="2.8" fill="url(#xmasGold)"/>
+                  <!-- near legs -->
+                  <g class="deer-leg deer-leg-back">
+                    <path d="M14,14 L-4,34 L-30,40" fill="none" stroke="#93592c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="-30" cy="40" r="4" fill="#1f130a"/>
+                  </g>
+                  <g class="deer-leg deer-leg-front">
+                    <path d="M98,12 L114,30 L134,32" fill="none" stroke="#93592c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="134" cy="32" r="4" fill="#1f130a"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+        </div></div>
+    </div>
+    <script>
+        (function () {
+            var intro = document.getElementById('xmas-intro');
+            if (!intro) return;
+            // Respeta a quienes tienen "reducir movimiento" activado en su dispositivo
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                intro.remove();
+                return;
+            }
+            // Equipo de 3 renos: clonar el reno plantilla, escalonando el galope
+            var deer = document.getElementById('xmas-deer');
+            if (deer) {
+                deer.removeAttribute('id');
+                [[590, 150, -0.15], [750, 110, -0.3]].forEach(function (d, n) {
+                    var c = deer.cloneNode(true);
+                    c.setAttribute('transform', 'translate(' + d[0] + ',' + d[1] + ')');
+                    c.querySelectorAll('.deer-bob, .deer-leg').forEach(function (el) {
+                        el.style.animationDelay = (d[2] + (/far/.test(el.getAttribute('class')) ? -0.12 : 0)) + 's';
+                    });
+                    // El reno líder lleva la nariz roja
+                    if (n === 1) {
+                        var nose = c.querySelector('.deer-nose');
+                        nose.setAttribute('fill', '#ef233c');
+                        nose.setAttribute('style', 'filter: drop-shadow(0 0 4px #ff4d5e)');
+                    }
+                    deer.parentNode.insertBefore(c, deer);
+                });
+            }
+            // Rastro de copos: salen del trineo mientras vuela (sin espera entre Santa y los copos)
+            var runner = intro.querySelector('.xmas-runner');
+            var t0 = performance.now(), lastSpawn = 0;
+            function spawnFlakes(now) {
+                var elapsed = now - t0;
+                if (elapsed > 2850 || !runner || !intro.isConnected) return; // Santa ya se fue
+                if (elapsed > 250 && now - lastSpawn > 80) {
+                    lastSpawn = now;
+                    var r = runner.getBoundingClientRect();
+                    var f = document.createElement('span');
+                    f.className = 'xmas-flake';
+                    f.textContent = '❄';
+                    f.style.left = (r.left + r.width * (0.05 + Math.random() * 0.4)) + 'px';
+                    f.style.top = (r.top + r.height * (0.4 + Math.random() * 0.6)) + 'px';
+                    f.style.setProperty('--dx', (-30 - Math.random() * 50) + 'px');
+                    f.style.setProperty('--dy', (20 + Math.random() * 50) + 'px');
+                    f.style.setProperty('--size', (0.9 + Math.random() * 1.1).toFixed(2) + 'rem');
+                    f.style.setProperty('--spin', (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360) + 'deg');
+                    intro.appendChild(f);
+                }
+                requestAnimationFrame(spawnFlakes);
+            }
+            requestAnimationFrame(spawnFlakes);
+            // Quitar todo al terminar (~4.2 s, cuando se desvanece el último copo)
+            setTimeout(function () { intro.remove(); }, 4300);
+        })();
+    </script>
+    <!-- ============================================================== -->
+    <!-- END CHRISTMAS SANTA HTML + JS                                  -->
+    <!-- ============================================================== -->
+
     <!-- TopAppBar -->
     <header class="flex justify-between items-center px-2 sm:px-margin-mobile md:px-margin-desktop h-16 w-full fixed top-0 z-50 transition-all duration-300 bg-black/50 backdrop-blur-md border-b border-[#E5C76B]/20">
         <button class="hover:opacity-80 transition-opacity scale-95 active:scale-90 transition-transform p-2 text-[#E5C76B]" id="menu-btn" aria-label="Abrir menú">
